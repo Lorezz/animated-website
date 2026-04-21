@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bun add *)",
+      "Bash(bunx astro *)",
+      "WebFetch(domain:labs.lusion.co)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(bun run *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:4321/)",
+      "WebFetch(domain:unsplash.com)",
+      "Bash(curl -s http://localhost:4321/)",
+      "Bash(curl -s -o /dev/null -w '%{http_code}\\\\n' 'https://api.unsplash.com/photos/random?orientation=landscape&query=fluid+water' -H 'Authorization: Client-ID 4373d4d8fc0a08c1b2e0b5166021f841711b39b0d024426d27f8c1d5c8fb247e')",
+      "Bash(node -e ' *)",
+      "Bash(pkill -f \"astro dev\")"
+    ]
+  }
+}

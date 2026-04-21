@@ -1,17 +1,415 @@
 ---
+import Background3D from "../components/Background3D.tsx";
+import projects from "../data/projects.json";
+import "../styles/global.css";
 
+// 24-col grid placement for each of the 7 projects in order
+// Row heights: rect=17/7, squared=13/12, thin=7/12, full=22/9
+// Paired rows (2 & 4): squared + thin share same aspect denominator (12)
+// → heights are mathematically equal at every viewport width
+const GRID = [
+  { col: "2 / 19", row: 1, ar: "17/7" }, // rect    – row 1
+  { col: "2 / 15", row: 2, ar: "13/12" }, // squared – row 2 left
+  { col: "17 / 24", row: 2, ar: "7/12" }, // thin    – row 2 right
+  { col: "7 / 24", row: 3, ar: "17/7" }, // rect    – row 3
+  { col: "2 / 9", row: 4, ar: "7/12" }, // thin    – row 4 left
+  { col: "11 / 24", row: 4, ar: "13/12" }, // squared – row 4 right
+
+  { col: "2 / 19", row: 5, ar: "17/7" }, // rect    – row 1
+  { col: "2 / 15", row: 6, ar: "13/12" }, // squared – row 2 left
+  { col: "17 / 24", row: 6, ar: "7/12" }, // thin    – row 2 right
+  { col: "7 / 24", row: 7, ar: "17/7" }, // rect    – row 3
+  { col: "2 / 9", row: 8, ar: "7/12" }, // thin    – row 4 left
+  { col: "11 / 24", row: 8, ar: "13/12" }, // squared – row 4 right
+
+  { col: "2 / 19", row: 9, ar: "17/7" }, // rect    – row 1
+  { col: "2 / 15", row: 10, ar: "13/12" }, // squared – row 2 left
+  { col: "17 / 24", row: 10, ar: "7/12" }, // thin    – row 2 right
+  { col: "7 / 24", row: 11, ar: "17/7" }, // rect    – row 3
+  { col: "2 / 9", row: 12, ar: "7/12" }, // thin    – row 4 left
+  { col: "11 / 24", row: 12, ar: "13/12" }, // squared – row 4 right
+
+  { col: "2 / 24", row: 13, ar: "22/9" }, // full    – row 5
+] as const;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<!doctype html>
+<html lang='en'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <link rel='icon' type='image/svg+xml' href='/favicon.svg' />
+    <title>Labs — Lusion</title>
+    <meta name='description' content='Experiments in interactive web.' />
+  </head>
+  <body>
+    <Background3D client:only='react' />
+
+    <div id='cursor' aria-hidden='true'></div>
+    <div id='cursor-dot' aria-hidden='true'></div>
+
+    <header id='site-header'>
+      <a href='/' class='nav-logo'>LABS</a>
+      <nav class='nav-links'>
+        <a href='#'>Work</a>
+        <a href='#'>About</a>
+        <a href='#' class='nav-contact'>Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- ── Hero ──────────────────────────────────────────── -->
+      <section class='hero'>
+        <div class='hero-inner'>
+          <p class='hero-eyebrow'>Creative Studio</p>
+          <h1 class='hero-title'>
+            <span class='hero-line' data-hero-line>Experiments</span>
+            <span class='hero-line italic' data-hero-line
+              >&amp; Interactions</span
+            >
+          </h1>
+          <p class='hero-sub' data-hero-sub>
+            A playground for web technologies —<br />pushing pixels beyond the
+            expected.
+          </p>
+        </div>
+        <div class='hero-scroll'>
+          <span>Scroll</span>
+          <div class='hero-scroll-line'></div>
+        </div>
+      </section>
+
+      <!-- ── Projects 24-col grid ──────────────────────────── -->
+      <section class='projects' id='projects'>
+        <div class='projects-header'>
+          <span class='section-label'>Selected Work</span>
+          <span class='section-count'>{projects.length} Projects</span>
+        </div>
+
+        <div class='pg'>
+          {
+            projects.map((p, i) => {
+              const g = GRID[i];
+              return (
+                <a
+                  href={`/lab/${p.slug}`}
+                  class={`gc gc--${p.type}`}
+                  data-gc
+                  style={`--col:${g.col}; --row:${g.row}; --ar:${g.ar};`}
+                >
+                  <div class='gc__thumb'>
+                    <img
+                      class='gc__img'
+                      src={p.image}
+                      alt={p.title}
+                      loading={i < 2 ? "eager" : "lazy"}
+                      width='1600'
+                      height='900'
+                    />
+                    <div class='gc__overlay'>
+                      <span class='gc__cta'>View Project →</span>
+                    </div>
+                  </div>
+                  <div class='gc__info'>
+                    <span class='gc__num'>0{i + 1}</span>
+                    <h3 class='gc__title'>{p.title}</h3>
+                    <ul class='gc__tags'>
+                      {p.tags.map((t) => (
+                        <li>{t}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </a>
+              );
+            })
+          }
+        </div>
+      </section>
+    </main>
+
+    <footer class='site-footer'>
+      <span>© 2025 Lusion</span>
+      <span>All experiments reserved</span>
+    </footer>
+
+    <script>
+      import { gsap } from "gsap";
+      import { ScrollTrigger } from "gsap/ScrollTrigger";
+      gsap.registerPlugin(ScrollTrigger);
+
+      // ── Custom cursor ────────────────────────────────────────────
+      const cursor = document.getElementById("cursor")!;
+      const cursorDot = document.getElementById("cursor-dot")!;
+      let mx = 0,
+        my = 0,
+        cx = 0,
+        cy = 0;
+      document.addEventListener("mousemove", (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        gsap.set(cursorDot, { x: mx, y: my, xPercent: -50, yPercent: -50 });
+      });
+      (function loop() {
+        cx += (mx - cx) * 0.1;
+        cy += (my - cy) * 0.1;
+        gsap.set(cursor, { x: cx, y: cy, xPercent: -50, yPercent: -50 });
+        requestAnimationFrame(loop);
+      })();
+      document.querySelectorAll("a, button").forEach((el) => {
+        el.addEventListener("mouseenter", () =>
+          cursor.classList.add("is-hovered"),
+        );
+        el.addEventListener("mouseleave", () =>
+          cursor.classList.remove("is-hovered"),
+        );
+      });
+
+      // ── Header hide / show ───────────────────────────────────────
+      const header = document.getElementById("site-header")!;
+      let lastY = 0;
+      window.addEventListener(
+        "scroll",
+        () => {
+          const y = window.scrollY;
+          header.classList.toggle("is-hidden", y > 80 && y > lastY);
+          if (y <= 80) header.classList.remove("is-hidden");
+          lastY = y;
+        },
+        { passive: true },
+      );
+
+      window.addEventListener("load", () => {
+        // ── Hero entrance ──────────────────────────────────────────
+        gsap
+          .timeline({ defaults: { ease: "power3.out" } })
+          .from("[data-hero-line]", { y: "110%", duration: 1, stagger: 0.1 })
+          .from(
+            "[data-hero-sub]",
+            { opacity: 0, y: 16, duration: 0.8 },
+            "-=0.5",
+          )
+          .from(".hero-eyebrow", { opacity: 0, y: 8, duration: 0.6 }, "<");
+
+        gsap.from(".projects-header", {
+          opacity: 0,
+          y: 20,
+          duration: 0.7,
+          scrollTrigger: { trigger: ".projects", start: "top 82%" },
+        });
+
+        // ── Grid card scroll in / out ──────────────────────────────
+        // Stagger delay per visual column (items in same row stagger apart)
+        const rowDelay: Record<number, number> = {};
+        gsap.set("[data-gc]", { opacity: 0, y: 44, scale: 0.98 });
+
+        document.querySelectorAll<HTMLElement>("[data-gc]").forEach((card) => {
+          const row = Number(card.style.getPropertyValue("--row"));
+          rowDelay[row] = (rowDelay[row] ?? -1) + 1;
+          const delay = rowDelay[row] * 0.08;
+
+          ScrollTrigger.create({
+            trigger: card,
+            start: "top 88%",
+            end: "bottom 6%",
+            onEnter: () =>
+              gsap.to(card, {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: 0.75,
+                ease: "power3.out",
+                delay,
+              }),
+            onLeave: () =>
+              gsap.to(card, {
+                opacity: 0,
+                y: -24,
+                scale: 0.98,
+                duration: 0.45,
+                ease: "power2.in",
+              }),
+            onEnterBack: () =>
+              gsap.to(card, {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: 0.65,
+                ease: "power3.out",
+              }),
+            onLeaveBack: () =>
+              gsap.to(card, {
+                opacity: 0,
+                y: 44,
+                scale: 0.98,
+                duration: 0.45,
+                ease: "power2.in",
+              }),
+          });
+        });
+
+        // ── Grid card hover ────────────────────────────────────────
+        document.querySelectorAll<HTMLElement>("[data-gc]").forEach((card) => {
+          const img = card.querySelector<HTMLElement>(".gc__img")!;
+          const overlay = card.querySelector<HTMLElement>(".gc__overlay")!;
+          const cta = card.querySelector<HTMLElement>(".gc__cta")!;
+          const title = card.querySelector<HTMLElement>(".gc__title")!;
+          const tags = card.querySelectorAll<HTMLElement>(".gc__tags li");
+          const info = card.querySelector<HTMLElement>(".gc__info")!;
+
+          const tl = gsap.timeline({
+            paused: true,
+            defaults: { ease: "power2.out" },
+          });
+          tl.to(img, { scale: 1.05, duration: 0.7 }, 0)
+            .to(overlay, { opacity: 1, duration: 0.35 }, 0)
+            .fromTo(
+              cta,
+              { y: 14, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.4 },
+              0.08,
+            )
+            .to(title, { x: 6, duration: 0.45 }, 0)
+            .to(tags, { opacity: 1, stagger: 0.05, duration: 0.3 }, 0.05)
+            .to(
+              info,
+              { borderColor: "rgba(255,255,255,0.12)", duration: 0.4 },
+              0,
+            );
+
+          card.addEventListener("mouseenter", () => tl.play());
+          card.addEventListener("mouseleave", () => tl.reverse());
+        });
+      });
+    </script>
+
+    <style>
+      /* ── 24-col grid container ───────────────────────────── */
+      .pg {
+        display: grid;
+        grid-template-columns: repeat(24, 1fr);
+        grid-template-rows: repeat(5, auto);
+        row-gap: 1.5rem;
+        width: 100%;
+      }
+
+      /* Each card reads its placement from CSS custom props */
+      .gc {
+        grid-column: var(--col);
+        grid-row: var(--row);
+        display: block;
+        text-decoration: none;
+        color: inherit;
+        will-change: opacity, transform;
+      }
+
+      /* ── Thumbnail ───────────────────────────────────────── */
+      .gc__thumb {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        aspect-ratio: var(--ar);
+        background: #0e0e0e;
+      }
+      .gc__img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        will-change: transform;
+        transition: none; /* GSAP handles all transitions */
+      }
+      .gc__overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.52);
+        display: flex;
+        align-items: flex-end;
+        padding: 1.4rem 1.6rem;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .gc__cta {
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #fff;
+        font-weight: 500;
+        will-change: transform, opacity;
+      }
+
+      /* ── Info below image ────────────────────────────────── */
+      .gc__info {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+        padding: 0.85rem 0.1rem 0;
+        border-bottom: 1px solid #161616;
+        padding-bottom: 0.85rem;
+        transition: border-color 0.3s;
+      }
+      .gc__num {
+        font-size: 0.6rem;
+        letter-spacing: 0.18em;
+        color: #2e2e2e;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+      }
+      .gc__title {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: -0.01em;
+        flex: 1;
+        will-change: transform;
+      }
+      .gc__tags {
+        display: flex;
+        gap: 0.35rem;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .gc__tags li {
+        font-size: 0.6rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #2e2e2e;
+        border: 1px solid #1c1c1c;
+        border-radius: 999px;
+        padding: 0.15rem 0.5rem;
+        opacity: 0; /* revealed by GSAP on hover */
+        will-change: opacity;
+      }
+
+      /* ── Mobile collapse ─────────────────────────────────── */
+      @media (max-width: 768px) {
+        .pg {
+          grid-template-columns: 1fr;
+          row-gap: 1rem;
+        }
+        .gc {
+          grid-column: 1 / -1 !important;
+          grid-row: auto !important;
+        }
+        .gc__thumb {
+          aspect-ratio: 4 / 3;
+        }
+        .gc__info {
+          flex-wrap: wrap;
+          gap: 0.6rem;
+        }
+        .gc__tags li {
+          opacity: 1;
+        }
+      }
+
+      @media (min-width: 769px) and (max-width: 1100px) {
+        .pg {
+          grid-template-columns: repeat(24, 1fr);
+        }
+      }
+    </style>
+  </body>
 </html>

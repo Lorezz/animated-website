@@ -1,0 +1,525 @@
+---
+import Background3D from '../../components/Background3D.tsx';
+import projects from '../../data/projects.json';
+import '../../styles/global.css';
+
+export function getStaticPaths() {
+  return projects.map(p => ({ params: { slug: p.slug } }));
+}
+
+const { slug } = Astro.params;
+const idx      = projects.findIndex(p => p.slug === slug);
+const project  = projects[idx];
+const prev     = projects[idx - 1] ?? null;
+const next     = projects[idx + 1] ?? null;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{project.title} — Labs</title>
+    <meta name="description" content={project.description} />
+  </head>
+  <body class="detail-page">
+    <Background3D client:only="react" />
+
+    <div id="cursor" aria-hidden="true"></div>
+    <div id="cursor-dot" aria-hidden="true"></div>
+
+    <!-- Page transition overlay -->
+    <div id="page-overlay" aria-hidden="true"></div>
+
+    <!-- Nav -->
+    <header id="site-header">
+      <a href="/" class="nav-logo">LABS</a>
+      <nav class="nav-links">
+        <a href="/" class="nav-back">← All Projects</a>
+        <a href="#" class="nav-contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+
+      <!-- ── Hero ─────────────────────────────────────────── -->
+      <section class="detail-hero">
+        <div class="detail-hero__img-wrap" id="hero-img-wrap">
+          <img
+            class="detail-hero__img"
+            src={project.image}
+            alt={project.title}
+            width="1600"
+            height="900"
+          />
+          <div class="detail-hero__scrim"></div>
+        </div>
+
+        <div class="detail-hero__content">
+          <p class="detail-hero__eyebrow" data-reveal>
+            <span>{project.year}</span>
+            <span class="sep">·</span>
+            <span>{project.role}</span>
+          </p>
+          <h1 class="detail-hero__title">
+            {project.title.split(' ').map(word => (
+              <span class="word-wrap" data-word>
+                <span class="word-inner">{word}</span>
+              </span>
+            ))}
+          </h1>
+        </div>
+
+        <div class="detail-hero__scroll">
+          <span>Scroll</span>
+          <div class="detail-hero__scroll-line"></div>
+        </div>
+      </section>
+
+      <!-- ── Meta + Description ───────────────────────────── -->
+      <section class="detail-meta">
+        <div class="detail-meta__tags" data-reveal-block>
+          <p class="label">Tags</p>
+          <ul>
+            {project.tags.map(t => <li>{t}</li>)}
+          </ul>
+        </div>
+
+        <div class="detail-meta__desc" data-reveal-block>
+          <p class="detail-meta__lead">{project.description}</p>
+          {project.body.split('\n\n').map(para => (
+            <p class="detail-meta__body">{para}</p>
+          ))}
+        </div>
+      </section>
+
+      <!-- ── Full-width feature image ─────────────────────── -->
+      <div class="detail-feature" data-parallax-img>
+        <img
+          src={project.gallery[0]}
+          alt={`${project.title} detail`}
+          loading="lazy"
+          width="1600"
+          height="900"
+        />
+      </div>
+
+      <!-- ── Gallery grid ──────────────────────────────────── -->
+      {project.gallery.length > 1 && (
+        <section class="detail-gallery">
+          {project.gallery.slice(1).map((url, i) => (
+            <div class="detail-gallery__item" data-reveal-block>
+              <img
+                src={url}
+                alt={`${project.title} gallery ${i + 2}`}
+                loading="lazy"
+                width="800"
+                height="500"
+              />
+            </div>
+          ))}
+        </section>
+      )}
+
+      <!-- ── Next / Prev navigation ───────────────────────── -->
+      <nav class="detail-nav">
+        {prev ? (
+          <a href={`/lab/${prev.slug}`} class="detail-nav__item detail-nav__item--prev" data-nav-link>
+            <span class="detail-nav__dir">← Previous</span>
+            <div class="detail-nav__preview">
+              <img src={prev.image} alt={prev.title} loading="lazy" width="320" height="200" />
+              <div class="detail-nav__overlay"></div>
+            </div>
+            <span class="detail-nav__title">{prev.title}</span>
+          </a>
+        ) : <div />}
+
+        {next ? (
+          <a href={`/lab/${next.slug}`} class="detail-nav__item detail-nav__item--next" data-nav-link>
+            <span class="detail-nav__dir">Next →</span>
+            <div class="detail-nav__preview">
+              <img src={next.image} alt={next.title} loading="lazy" width="320" height="200" />
+              <div class="detail-nav__overlay"></div>
+            </div>
+            <span class="detail-nav__title">{next.title}</span>
+          </a>
+        ) : <div />}
+      </nav>
+
+    </main>
+
+    <footer class="site-footer">
+      <span>© 2025 Lusion</span>
+      <span>All experiments reserved</span>
+    </footer>
+
+    <script>
+      import { gsap } from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      gsap.registerPlugin(ScrollTrigger);
+
+      // ── Cursor ────────────────────────────────────────────────────
+      const cursor    = document.getElementById('cursor')!;
+      const cursorDot = document.getElementById('cursor-dot')!;
+      let mx = 0, my = 0, cx = 0, cy = 0;
+
+      document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        gsap.set(cursorDot, { x: mx, y: my, xPercent: -50, yPercent: -50 });
+      });
+      (function loop() {
+        cx += (mx - cx) * 0.1; cy += (my - cy) * 0.1;
+        gsap.set(cursor, { x: cx, y: cy, xPercent: -50, yPercent: -50 });
+        requestAnimationFrame(loop);
+      })();
+      document.querySelectorAll('a, button').forEach(el => {
+        el.addEventListener('mouseenter', () => cursor.classList.add('is-hovered'));
+        el.addEventListener('mouseleave', () => cursor.classList.remove('is-hovered'));
+      });
+
+      // ── Header scroll ─────────────────────────────────────────────
+      const header = document.getElementById('site-header')!;
+      let lastY = 0;
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        header.classList.toggle('is-hidden', y > 80 && y > lastY);
+        if (y <= 80) header.classList.remove('is-hidden');
+        lastY = y;
+      }, { passive: true });
+
+      window.addEventListener('load', () => {
+
+        // ── Page-in transition ─────────────────────────────────────
+        const overlay = document.getElementById('page-overlay')!;
+        gsap.set(overlay, { scaleY: 1, transformOrigin: 'top' });
+        gsap.to(overlay, { scaleY: 0, duration: 0.9, ease: 'power4.inOut', delay: 0.05 });
+
+        // ── Hero enter ─────────────────────────────────────────────
+        const heroImg = document.querySelector<HTMLElement>('.detail-hero__img')!;
+        const words   = document.querySelectorAll<HTMLElement>('.word-inner');
+        const eyebrow = document.querySelector<HTMLElement>('[data-reveal]')!;
+
+        gsap.from(heroImg,  { scale: 1.12, duration: 1.4, ease: 'power3.out', delay: 0.3 });
+        gsap.from(words,    { y: '105%', duration: 1, ease: 'power3.out', stagger: 0.06, delay: 0.55 });
+        gsap.from(eyebrow,  { opacity: 0, y: 12, duration: 0.7, ease: 'power2.out', delay: 1.0 });
+
+        // ── Hero parallax ──────────────────────────────────────────
+        ScrollTrigger.create({
+          trigger: '.detail-hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+          onUpdate: self => {
+            gsap.set(heroImg, { y: self.progress * 80 });
+          },
+        });
+
+        // ── Scroll reveal blocks ───────────────────────────────────
+        document.querySelectorAll<HTMLElement>('[data-reveal-block]').forEach(el => {
+          ScrollTrigger.create({
+            trigger: el,
+            start: 'top 85%',
+            end: 'bottom 10%',
+            onEnter:     () => gsap.to(el, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }),
+            onLeave:     () => gsap.to(el, { opacity: 0, y: -20, duration: 0.4, ease: 'power2.in' }),
+            onEnterBack: () => gsap.to(el, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }),
+            onLeaveBack: () => gsap.to(el, { opacity: 0, y: 20, duration: 0.4, ease: 'power2.in' }),
+          });
+          gsap.set(el, { opacity: 0, y: 40 });
+        });
+
+        // ── Feature image parallax ─────────────────────────────────
+        const featImg = document.querySelector<HTMLElement>('.detail-feature img');
+        if (featImg) {
+          ScrollTrigger.create({
+            trigger: '.detail-feature',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+            onUpdate: self => {
+              gsap.set(featImg, { y: (self.progress - 0.5) * 60 });
+            },
+          });
+        }
+
+        // ── Next / Prev hover ──────────────────────────────────────
+        document.querySelectorAll<HTMLElement>('[data-nav-link]').forEach(link => {
+          const preview = link.querySelector<HTMLElement>('.detail-nav__preview')!;
+          const img     = link.querySelector<HTMLElement>('.detail-nav__preview img')!;
+          const ovl     = link.querySelector<HTMLElement>('.detail-nav__overlay')!;
+
+          const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+          tl.to(preview, { opacity: 1, y: 0, scale: 1, duration: 0.45 }, 0)
+            .to(img,     { scale: 1.06, duration: 0.65 }, 0)
+            .to(ovl,     { opacity: 0.45, duration: 0.35 }, 0);
+
+          gsap.set(preview, { opacity: 0, y: 16, scale: 0.96 });
+
+          link.addEventListener('mouseenter', () => tl.play());
+          link.addEventListener('mouseleave', () => tl.reverse());
+        });
+
+        // ── Page-out transition on nav clicks ─────────────────────
+        document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
+          const href = a.getAttribute('href');
+          if (!href || href.startsWith('#') || href.startsWith('mailto')) return;
+          a.addEventListener('click', e => {
+            e.preventDefault();
+            gsap.set(overlay, { scaleY: 0, transformOrigin: 'bottom' });
+            gsap.to(overlay, {
+              scaleY: 1, duration: 0.65, ease: 'power4.inOut',
+              onComplete: () => { window.location.href = href; },
+            });
+          });
+        });
+
+      });
+    </script>
+
+    <style>
+      /* ── Page overlay ─────────────────────────── */
+      #page-overlay {
+        position: fixed;
+        inset: 0;
+        background: #080808;
+        z-index: 500;
+        pointer-events: none;
+        transform-origin: top;
+      }
+
+      /* ── Hero ─────────────────────────────────── */
+      .detail-hero {
+        position: relative;
+        height: 100svh;
+        overflow: hidden;
+        display: flex;
+        align-items: flex-end;
+      }
+      .detail-hero__img-wrap {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .detail-hero__img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        will-change: transform;
+      }
+      .detail-hero__scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(8,8,8,0.15) 0%,
+          rgba(8,8,8,0.0)  40%,
+          rgba(8,8,8,0.75) 100%
+        );
+      }
+      .detail-hero__content {
+        position: relative;
+        z-index: 2;
+        padding: 0 2.5rem 4rem;
+        width: 100%;
+      }
+      .detail-hero__eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.72rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.5);
+        margin-bottom: 1rem;
+      }
+      .detail-hero__eyebrow .sep { opacity: 0.3; }
+      .detail-hero__title {
+        font-size: clamp(3rem, 7vw, 6.5rem);
+        font-weight: 700;
+        line-height: 1.0;
+        letter-spacing: -0.03em;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.4em;
+      }
+      .word-wrap {
+        overflow: hidden;
+        display: inline-block;
+      }
+      .word-inner { display: inline-block; }
+
+      .detail-hero__scroll {
+        position: absolute;
+        bottom: 2.5rem;
+        right: 2.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-size: 0.7rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.4);
+        z-index: 2;
+      }
+      .detail-hero__scroll-line {
+        width: 40px; height: 1px;
+        background: rgba(255,255,255,0.3);
+        animation: scroll-line 2s ease-in-out infinite;
+        transform-origin: left;
+      }
+
+      /* ── Meta + description ───────────────────── */
+      .detail-meta {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 0 4rem;
+        padding: 6rem 2.5rem;
+        max-width: 1100px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+      }
+      @media (max-width: 700px) {
+        .detail-meta { grid-template-columns: 1fr; gap: 3rem; padding: 4rem 1.2rem; }
+      }
+      .detail-meta .label {
+        font-size: 0.65rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #444;
+        margin-bottom: 1rem;
+      }
+      .detail-meta__tags ul {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .detail-meta__tags li {
+        font-size: 0.78rem;
+        color: #666;
+        border: 1px solid #1e1e1e;
+        border-radius: 999px;
+        padding: 0.25rem 0.8rem;
+        display: inline-block;
+        width: fit-content;
+      }
+      .detail-meta__lead {
+        font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+        line-height: 1.65;
+        color: rgba(255,255,255,0.85);
+        margin-bottom: 2rem;
+        font-weight: 400;
+      }
+      .detail-meta__body {
+        font-size: 0.88rem;
+        line-height: 1.8;
+        color: #555;
+        margin-bottom: 1.2rem;
+      }
+
+      /* ── Feature image ────────────────────────── */
+      .detail-feature {
+        position: relative;
+        z-index: 1;
+        overflow: hidden;
+        aspect-ratio: 16 / 7;
+      }
+      .detail-feature img {
+        width: 100%;
+        height: 110%;
+        object-fit: cover;
+        will-change: transform;
+        margin-top: -5%;
+      }
+
+      /* ── Gallery ──────────────────────────────── */
+      .detail-gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1px;
+        position: relative;
+        z-index: 1;
+        margin-top: 1px;
+      }
+      .detail-gallery__item {
+        overflow: hidden;
+        aspect-ratio: 16 / 10;
+        background: #111;
+        will-change: opacity, transform;
+      }
+      .detail-gallery__item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .detail-gallery__item:hover img { transform: scale(1.04); }
+
+      /* ── Next / Prev nav ──────────────────────── */
+      .detail-nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-top: 1px solid #1a1a1a;
+        position: relative;
+        z-index: 1;
+        margin-top: 6rem;
+      }
+      .detail-nav__item {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+        padding: 3rem 2.5rem;
+        text-decoration: none;
+        color: inherit;
+        border-right: 1px solid #1a1a1a;
+        position: relative;
+        overflow: hidden;
+      }
+      .detail-nav__item:last-child { border-right: none; }
+      .detail-nav__item--next { align-items: flex-end; text-align: right; }
+
+      .detail-nav__dir {
+        font-size: 0.68rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #444;
+      }
+      .detail-nav__preview {
+        position: relative;
+        width: 200px;
+        aspect-ratio: 16 / 10;
+        border-radius: 6px;
+        overflow: hidden;
+        will-change: opacity, transform;
+      }
+      .detail-nav__preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        will-change: transform;
+      }
+      .detail-nav__overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0);
+      }
+      .detail-nav__title {
+        font-size: clamp(1rem, 2vw, 1.4rem);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: #fff;
+        transition: opacity 0.25s;
+      }
+      .detail-nav__item:hover .detail-nav__title { opacity: 0.7; }
+
+      @media (max-width: 600px) {
+        .detail-nav { grid-template-columns: 1fr; }
+        .detail-nav__item { border-right: none; border-bottom: 1px solid #1a1a1a; }
+        .detail-nav__item--next { align-items: flex-start; text-align: left; }
+      }
+    </style>
+  </body>
+</html>

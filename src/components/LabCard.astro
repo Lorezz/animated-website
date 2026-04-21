@@ -1,0 +1,167 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  tags?: string[];
+  index?: number;
+  imageUrl?: string;
+  imageAlt?: string;
+}
+
+const {
+  href,
+  title,
+  description,
+  tags = [],
+  index = 0,
+  imageUrl = `https://placehold.co/800x500/111111/333333?text=${encodeURIComponent(title)}`,
+  imageAlt = title,
+} = Astro.props;
+---
+
+<a
+  href={href}
+  class="lab-card"
+  data-index={index}
+>
+  <div class="lab-card__thumb">
+    <div class="lab-card__img-wrap">
+      <img
+        class="lab-card__img"
+        src={imageUrl}
+        alt={imageAlt}
+        loading="lazy"
+        width="800"
+        height="500"
+      />
+    </div>
+    <div class="lab-card__overlay">
+      <span class="lab-card__cta">View Project →</span>
+    </div>
+  </div>
+
+  <div class="lab-card__body">
+    <div class="lab-card__meta">
+      <span class="lab-card__num">0{index + 1}</span>
+    </div>
+    <h3 class="lab-card__title">{title}</h3>
+    <p class="lab-card__desc">{description}</p>
+    {tags.length > 0 && (
+      <ul class="lab-card__tags">
+        {tags.map(tag => <li>{tag}</li>)}
+      </ul>
+    )}
+    <div class="lab-card__line"></div>
+  </div>
+</a>
+
+<style>
+  .lab-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    /* opacity / transform set by GSAP, not CSS */
+  }
+
+  /* ── Thumbnail ── */
+  .lab-card__thumb {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #111;
+    aspect-ratio: 16 / 10;
+  }
+  .lab-card__img-wrap {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .lab-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    /* scale driven by GSAP on hover */
+    will-change: transform;
+  }
+
+  /* Overlay — opacity driven by GSAP */
+  .lab-card__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: flex-end;
+    padding: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+  }
+  .lab-card__cta {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+    font-weight: 500;
+    /* y driven by GSAP */
+    will-change: transform, opacity;
+  }
+
+  /* ── Body ── */
+  .lab-card__body {
+    padding: 1.1rem 0.1rem 0;
+  }
+  .lab-card__meta {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+  .lab-card__num {
+    font-size: 0.65rem;
+    letter-spacing: 0.16em;
+    color: #3a3a3a;
+    font-variant-numeric: tabular-nums;
+  }
+  .lab-card__title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.4rem;
+    /* x driven by GSAP on hover */
+    will-change: transform;
+  }
+  .lab-card__desc {
+    font-size: 0.78rem;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 0.8rem;
+  }
+  .lab-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+  }
+  .lab-card__tags li {
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #3a3a3a;
+    border: 1px solid #1e1e1e;
+    border-radius: 999px;
+    padding: 0.18rem 0.55rem;
+    /* opacity driven by GSAP on hover */
+    will-change: opacity;
+  }
+  .lab-card__line {
+    height: 1px;
+    background: #1a1a1a;
+    transform-origin: left;
+    /* scaleX driven by GSAP on hover */
+    will-change: transform;
+  }
+</style>
